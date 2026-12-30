@@ -123,7 +123,11 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_UNKNOWN]          = "未知",
 
         [KSHIM_TEXT_SETTINGS_LABEL]   = "设置",
+#if defined(CONFIG_KSHIM_BOOT_LAST) && CONFIG_KSHIM_BOOT_LAST
         [KSHIM_TEXT_SETTINGS_DESC]    = "语言和开机延迟会永久保留。",
+#else
+        [KSHIM_TEXT_SETTINGS_DESC]    = "设置仅对本次启动有效。",
+#endif
         [KSHIM_TEXT_DEVICE_LABEL]     = "设备",
         [KSHIM_TEXT_DEVICE_DESC]      = "选择本次启动使用的机型。",
         [KSHIM_TEXT_DEFAULT_LABEL]    = "默认启动项",
@@ -146,7 +150,11 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_DELAY_OFF_DESC] = "不会自动启动，等待按键选择。",
         [KSHIM_TEXT_BOOT_DELAY_OFF_FMT] = "开机延迟：不自动启动",
         [KSHIM_TEXT_SECTION]          = "选择启动项",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_TAGS_ANDROID]     = "原厂内核  ·  无需切槽",
+#else
         [KSHIM_TEXT_TAGS_ANDROID]     = "原厂内核  ·  A 槽  ·  无需切槽",
+#endif
         [KSHIM_TEXT_TAGS_LINUX]       = "独立分区  ·  Linux  ·  无需切槽",
         [KSHIM_TEXT_TAGS_ADVANCED]    = "Fastboot  ·  Recovery  ·  EDL",
         [KSHIM_TEXT_TAGS_SETTINGS]    = "语言  ·  开机延迟",
@@ -254,7 +262,11 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_UNKNOWN]          = "Unknown",
 
         [KSHIM_TEXT_SETTINGS_LABEL]   = "Settings",
+#if defined(CONFIG_KSHIM_BOOT_LAST) && CONFIG_KSHIM_BOOT_LAST
         [KSHIM_TEXT_SETTINGS_DESC]    = "Language and boot delay are saved permanently.",
+#else
+        [KSHIM_TEXT_SETTINGS_DESC]    = "Settings apply to this boot only.",
+#endif
         [KSHIM_TEXT_DEVICE_LABEL]     = "Device",
         [KSHIM_TEXT_DEVICE_DESC]      = "Choose the device used for this boot.",
         [KSHIM_TEXT_DEFAULT_LABEL]    = "Default boot entry",
@@ -277,7 +289,11 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_DELAY_OFF_DESC] = "Wait for a key press instead of starting automatically.",
         [KSHIM_TEXT_BOOT_DELAY_OFF_FMT] = "Boot delay: off",
         [KSHIM_TEXT_SECTION]          = "Choose an entry",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_TAGS_ANDROID]     = "Stock kernel  ·  No slot switch",
+#else
         [KSHIM_TEXT_TAGS_ANDROID]     = "Stock kernel  ·  Slot A  ·  No slot switch",
+#endif
         [KSHIM_TEXT_TAGS_LINUX]       = "Separate partition  ·  Linux  ·  No slot switch",
         [KSHIM_TEXT_TAGS_ADVANCED]    = "Fastboot  ·  Recovery  ·  EDL",
         [KSHIM_TEXT_TAGS_SETTINGS]    = "Language  ·  Boot delay",

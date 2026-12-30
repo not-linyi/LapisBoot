@@ -79,3 +79,17 @@ class MenuLocaleTest(unittest.TestCase):
 
     def test_no_runtime_switch_keeps_legacy_titles(self):
         self.exercise("LapisBoot", False)
+
+    def test_storage_mode_descriptions(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = Path(d) / "settings_text_test"
+            for remember in (0, 1):
+                with self.subTest(remember=remember):
+                    subprocess.run([CC, "-std=c11", "-Wall", "-Wextra", "-Werror",
+                                    "-DCONFIG_KSHIM_MENU_LANGUAGE_SWITCH=1",
+                                    "-DCONFIG_KSHIM_MENU_CHINESE=1",
+                                    f"-DCONFIG_KSHIM_BOOT_LAST={remember}",
+                                    "-I", SRC / "include", SRC / "core/menu_locale.c",
+                                    SRC.parent / "tests/menu_locale_test.c", "-o", exe],
+                                   cwd=d, check=True)
+                    subprocess.run([exe], cwd=d, check=True)

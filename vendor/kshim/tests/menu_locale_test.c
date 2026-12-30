@@ -68,7 +68,11 @@ static const struct role_case role_cases[] = {
     /* Appended session-settings roles: every one keeps its own localized
      * label/description and the earlier numeric values are unchanged. */
     { KSHIM_MENU_ROLE_SETTINGS,       "设置",              "Settings",
+#if defined(CONFIG_KSHIM_BOOT_LAST) && CONFIG_KSHIM_BOOT_LAST
       "永久保留", "saved permanently" },
+#else
+      "本次启动", "this boot" },
+#endif
     { KSHIM_MENU_ROLE_DEVICE,         "设备",              "Device",
       "机型",     "device used" },
     { KSHIM_MENU_ROLE_DEFAULT,        "默认启动项",         "Default boot entry",

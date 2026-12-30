@@ -392,8 +392,9 @@ static void AtlasBuildSettings(void)
       Title = kshim_menu_text(KSHIM_TEXT_BOOT_DELAY_LABEL);
       Value = mContext->Entries[i];
       const char *Sep = strstr(Value, "\xef\xbc\x9a"); /* full-width colon */
-      if (Sep != NULL) {
-        const char *Tail = Sep + 3;
+      const char *Tail = Sep ? Sep + 3 : strstr(Value, ":");
+      if (Tail != NULL) {
+        if (!Sep) Tail++;
         while (*Tail == ' ') Tail++;
         Value = Tail;
       }

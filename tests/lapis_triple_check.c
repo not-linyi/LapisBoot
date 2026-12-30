@@ -66,6 +66,9 @@ int main(int argc, char **argv)
         assert(!strcmp(kshim_menu_role_name(KSHIM_MENU_ROLE_INTERNAL, NULL), "Linux"));
         assert(!strcmp(kshim_menu_role_name(KSHIM_MENU_ROLE_MACOS, NULL), "macOS"));
         assert(strstr(kshim_menu_role_name(KSHIM_MENU_ROLE_ANDROID, NULL), "Android"));
+        assert(strstr(kshim_menu_text(KSHIM_TEXT_SETTINGS_DESC), i ? "本次启动" : "this boot"));
+        assert(!strstr(kshim_menu_text(KSHIM_TEXT_TAGS_ANDROID), i ? "A 槽" : "Slot A"));
+        assert(strstr(kshim_menu_text(KSHIM_TEXT_TAGS_ANDROID), i ? "无需切槽" : "No slot switch"));
     }
     return 0;
 }
