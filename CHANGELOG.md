@@ -2,6 +2,12 @@
 
 **English** | [简体中文](CHANGELOG.zh-CN.md)
 
+## LapisBoot 0.2.0-dev.3 — 2026-12-30
+
+- Enabled `CONFIG_KSHIM_BOOT_LAST` for the three-system profile. The last successfully chosen entry, menu language and boot delay are stored in PMIC SDAM and restored on later boots. The Kconfig restriction that excluded this profile was removed; the original two-system profile already used this setting.
+- The last-boot line on the device-information page now follows the active language and shows the real entry name, including macOS.
+- Both lapis runtime profiles compiled at 4,194,304 bytes with no unresolved symbols. All 21 host tests passed, including the three-system check with persistence on and off. The persistence-enabled triple image booted Linux on the test TB520FU after a normal restart.
+
 ## LapisBoot 0.2.0-dev.2 — 2026-12-30
 
 - The settings description now follows the storage mode. The three-system profile no longer labels Android as slot A. English boot delay values omit the duplicate heading.

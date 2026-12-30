@@ -86,9 +86,10 @@ On 2026-12-30 the spliced image was written to one unlocked TB520FU. Only
   ESP and the APFS Data checkpoint were unchanged.
 
 The temporary boots had already verified the same triple payload's Android,
-Linux and macOS routes. The permanent check used the 0.2.0-dev.1 payload with
-Linux as the default after 10 seconds; 0.2.0-dev.2 was host-tested only at the
-time of writing.
+Linux and macOS routes. The first permanent check used the 0.2.0-dev.1 payload
+with Linux as the default after 10 seconds. Version 0.2.0-dev.3 keeps the same
+splice and enables PMIC SDAM persistence for the three-system profile; its
+persistent image also booted Linux after a normal restart.
 
 Keep a full backup of `boot_b` and the stock image, verify the partition
 geometry and the stock vbmeta/footer locations, and read the whole partition

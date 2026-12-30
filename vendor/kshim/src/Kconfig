@@ -162,13 +162,14 @@ menu "Framebuffer and UI"
         default n
 
     config KSHIM_MENU_SESSION_SETTINGS
-        bool "Session-only device and default-boot settings"
+        bool "Boot menu language, delay and device settings"
         default n
         help
-            Offer device and default-boot settings in the boot menu. Any
-            change made here applies only to the current boot session: the
-            settings are not persistent, are never written to UFS or any
-            other storage, and reset on the next boot.
+            Offer the settings, language and boot-delay pages in the boot
+            menu. Device and explicit default-target choices apply to the
+            current boot session. With KSHIM_BOOT_LAST enabled, the menu
+            language, boot delay and last successfully booted entry are
+            stored in PMIC SDAM; nothing is written to UFS or a filesystem.
 
     config KSHIM_MENU_SINGLE_LINUX
         bool "Single Linux target (hide the internal/TF ArmadaOS rows)"
@@ -186,8 +187,9 @@ menu "Framebuffer and UI"
         default n
         help
             Recognise one TB520FU Linux image with its own device tree and
-            one standalone ARM64 BootShim with the bootloader tree. Keep
-            countdown selections in memory for this session only.
+            one standalone ARM64 BootShim with the bootloader tree. Enable
+            KSHIM_BOOT_LAST to store the last selected entry, language and
+            boot delay in PMIC SDAM.
 
     config KSHIM_CHARGER_MODE
         bool "Built-in charger screen for androidboot.mode=charger"
@@ -203,15 +205,16 @@ menu "Framebuffer and UI"
 
     config KSHIM_BOOT_LAST
         bool "Remember the last boot selection in PMIC SDAM"
-        depends on KSHIM_QCOM_REBOOT && !KSHIM_MENU_LAPIS_TRIPLE
+        depends on KSHIM_QCOM_REBOOT
         default n
         help
             Store a small checksummed record in the PMIC SDAM scratch area
             (0x8400/0x8500) and preselect the last successfully chosen menu
-            entry on the next boot. The menu still appears and keeps its
-            timeout; no UFS partition or filesystem is needed. If the PMIC
-            clears the scratch area, the menu falls back to the manifest
-            default (Android).
+            entry on the next boot. The menu language and boot delay are
+            stored in the same record when changed in the menu. The menu
+            still appears and keeps its timeout; no UFS partition or
+            filesystem is needed. If the PMIC clears the scratch area, the
+            menu falls back to the manifest default entry.
 
     config KSHIM_MENU_POWER_ACTIONS
         bool "Enable firmware restart and power-off menu actions"

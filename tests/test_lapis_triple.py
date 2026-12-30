@@ -41,10 +41,17 @@ class TripleTest(unittest.TestCase):
         fw = bytearray(helpers.make_image(triple.SHIM_SIZE + triple.FD_SIZE, 0xa7100000))
         struct.pack_into("<Q4s", fw, triple.SHIM_SIZE + 32, triple.FD_SIZE, b"_FVH")
         cls.fw = bytes(fw)
-        subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
-                        "-DCONFIG_KSHIM_MENU_LAPIS_TRIPLE=1", "-DCONFIG_KSHIM_MENU_LANGUAGE_SWITCH=1",
-                        "-I", SRC / "include", SRC / "core/boot_settings.c", SRC / "core/menu_locale.c",
-                        ROOT / "tests/lapis_triple_check.c", "-o", d / "check"], check=True)
+        cls.checks = []
+        for remember in (0, 1):
+            check = d / ("check-boot-last-%d" % remember)
+            subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra",
+                            "-Werror", "-DCONFIG_KSHIM_MENU_LAPIS_TRIPLE=1",
+                            "-DCONFIG_KSHIM_MENU_LANGUAGE_SWITCH=1",
+                            "-DCONFIG_KSHIM_BOOT_LAST=%d" % remember,
+                            "-I", SRC / "include", SRC / "core/boot_settings.c",
+                            SRC / "core/menu_locale.c", ROOT / "tests/lapis_triple_check.c",
+                            "-o", check], check=True)
+            cls.checks.append(check)
 
     def test_all_routes(self):
         for default, entry in triple.TARGETS.items():
@@ -58,7 +65,8 @@ class TripleTest(unittest.TestCase):
                 self.assertEqual(result["components"]["Android"], triple.sha(helpers.make_image()))
                 self.assertEqual(result["components"]["Linux"], triple.sha((self.d / "linux").read_bytes()))
                 (self.d / "triple.img").write_bytes(img)
-                subprocess.run([self.d / "check", self.d / "triple.img"], check=True)
+                for check in self.checks:
+                    subprocess.run([check, self.d / "triple.img"], check=True)
 
     def test_bad_uefi(self):
         for image in (self.fw[:-1], self.fw + bytes(4096), self.fw[:8] + bytes(8) + self.fw[16:],

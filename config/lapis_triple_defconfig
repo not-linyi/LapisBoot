@@ -1,5 +1,6 @@
 # kShimC runtime profile for Lenovo Yoga Tab Plus (lapis, SM8650).
-# Three systems in a single menu. Session settings never write PMIC SDAM.
+# Three systems in a single menu. The last selection, language and boot
+# delay are stored in PMIC SDAM; no UFS partition is written by the menu.
 CONFIG_QCOM_KEYS=y
 CONFIG_QCOM_SPMI=y
 CONFIG_QCOM_KEY_DEBOUNCE_SAMPLES=2
@@ -41,11 +42,11 @@ CONFIG_KSHIM_SPLASH_FALLBACK_STRIDE=11776
 
 # LapisBoot product identity, 2026-12-30. The core keeps its own version.
 CONFIG_KSHIM_MENU_PRODUCT="LapisBoot"
-CONFIG_KSHIM_MENU_RELEASE="0.2.0-dev.2"
+CONFIG_KSHIM_MENU_RELEASE="0.2.0-dev.3"
 CONFIG_KSHIM_DEVICE_BANNER="Lenovo Yoga Tab Plus · TB520FU · v"
 CONFIG_KSHIM_DEVICE_FOOTER="lapis · SM8650"
 CONFIG_KSHIM_DEVICE_PAGE_NAME="Lenovo Yoga Tab Plus"
 CONFIG_KSHIM_DEVICE_PAGE_DESC="lapis (SM8650)"
 
-# CONFIG_KSHIM_BOOT_LAST is not set
+CONFIG_KSHIM_BOOT_LAST=y
 CONFIG_KSHIM_CHARGER_MODE=y

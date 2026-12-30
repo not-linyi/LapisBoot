@@ -4,9 +4,9 @@
 
 LapisBoot 是为联想 Yoga Tab Plus **TB520FU**（lapis，SM8650）开发的实验性启动菜单，基于 [Lenovo-Yoga-Tab-Plus/kShimC4sheng](https://github.com/Lenovo-Yoga-Tab-Plus/kShimC4sheng/tree/9ef8a574af1c6a4ac2b531ef88669a954b1acccb)。使用音量键移动，电源键确认。lapis 配置关闭了触屏输入。
 
-## 0.2.0-dev.2
+## 0.2.0-dev.3
 
-[三系统配置](config/lapis_triple_defconfig)在同一页列出 Android、Linux 和 macOS。倒计时 10 秒后默认启动 Linux。三个入口均沿用当前槽位。语言和延迟设置只在本次启动有效，关闭了向 PMIC SDAM 保存上次选择的功能。
+[三系统配置](config/lapis_triple_defconfig)在同一页列出 Android、Linux 和 macOS。清单默认项为 Linux，倒计时 10 秒。上次成功选择的入口、菜单语言和开机延迟会保存到 PMIC SDAM，并在之后的启动中恢复；记录为空时回退到清单默认项。三个入口均沿用当前槽位。本配置启用了 `CONFIG_KSHIM_BOOT_LAST`，与原双系统配置一致。
 
 | 入口 | 引导路径 | 0.2.0-dev.1 在一台 TB520FU 上的实测 |
 | --- | --- | --- |
@@ -14,9 +14,9 @@ LapisBoot 是为联想 Yoga Tab Plus **TB520FU**（lapis，SM8650）开发的实
 | Linux | 独立 Linux 载荷和设备树，经 GRUB 引导 | 进入原有 Linux 系统 |
 | macOS | 独立 UEFI 与单独的系统分区 | 内屏进入桌面，部分输入功能已试用，重启后回到 Linux |
 
-以上结果来自**三次临时启动**。每次使用不同的默认入口，倒计时相同。随后，一个内嵌 vbmeta 由本机开发密钥签名的候选镜像写入 `boot_b` 后被拒绝：引导程序回到 fastboot，B 槽被标为不可启动。保留原厂 boot 镜像内嵌的 vbmeta 和 AVB footer，把同一份三系统载荷拼接进去后完成常驻启动：普通重启经菜单进入 Linux，新的 `boot_b` 保持不变。常驻验证使用的是 0.2.0-dev.1 三系统载荷。具体做法和 AVB 限制见[常驻启动说明](docs/persistent-tb520fu-boot.zh-CN.md)。
+以上结果来自**三次临时启动**。每次使用不同的默认入口，倒计时相同。随后，一个内嵌 vbmeta 由本机开发密钥签名的候选镜像写入 `boot_b` 后被拒绝：引导程序回到 fastboot，B 槽被标为不可启动。保留原厂 boot 镜像内嵌的 vbmeta 和 AVB footer，把同一份三系统载荷拼接进去后完成常驻启动：普通重启经菜单进入 Linux，新的 `boot_b` 保持不变。第一次常驻验证使用的是 0.2.0-dev.1 三系统载荷；0.2.0-dev.3 保留同一拼接方式并增加 PMIC SDAM 持久化。具体做法和 AVB 限制见[常驻启动说明](docs/persistent-tb520fu-boot.zh-CN.md)。
 
-0.2.0-dev.2 **仅完成主机验证**。本版修正中英文槽位和设置说明。两种配置的 AArch64 运行时均为 4,194,304 字节，未解析符号为零。21 项主机测试通过，覆盖合成镜像打包、菜单选择、输入校验和语言切换。
+0.2.0-dev.3 为三系统配置启用 PMIC SDAM 持久化，并修正“上次启动”标签，使其跟随当前语言并显示真实入口名（包括 macOS）。两种 lapis AArch64 配置均为 4,194,304 字节，未解析符号为零。21 项主机测试通过，覆盖合成镜像打包、菜单选择、输入校验、语言切换，以及持久化开启和关闭两种模式下的三系统检查。启用持久化的三系统镜像在测试 TB520FU 上普通重启后进入 Linux。
 
 [原双系统配置](config/lapis_defconfig)保留独立产品版本。未设置产品名时沿用上游标题。设备信息页保留 kShimC 核心版本和原始署名。
 

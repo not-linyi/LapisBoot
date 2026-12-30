@@ -1075,16 +1075,23 @@ static int menu_fill_device_info(struct menu_selection *menu)
             uint8_t nv_index = 0;
             int nv_slot = -1;
             int nv_status = kshim_nv_last_status(&nv_index, &nv_slot);
+            const char *last_name = NULL;
             int written;
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+            if (nv_status == 0 && nv_index < menu->pages[MENU_PAGE_MAIN].count)
+                last_name = menu->pages[MENU_PAGE_MAIN].names[nv_index];
+#endif
             if (nv_status == 0)
                 written = snprintf(menu->info_summary + used,
                                    sizeof(menu->info_summary) - used,
-                                   "\n上次启动: %s @%04X",
-                                   nv_index ? "Linux" : "Android", nv_slot);
+                                   "\n%s: %s @%04X",
+                                   kshim_menu_text(KSHIM_TEXT_ENV_LAST),
+                                   last_name ? last_name :
+                                       (nv_index ? "Linux" : "Android"), nv_slot);
             else
                 written = snprintf(menu->info_summary + used,
                                    sizeof(menu->info_summary) - used,
-                                   "\n上次启动: --");
+                                   "\n%s: --", kshim_menu_text(KSHIM_TEXT_ENV_LAST));
             if (written < 0 || (size_t)written >= sizeof(menu->info_summary) - used)
                 return -1;
         }
