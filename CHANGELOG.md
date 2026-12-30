@@ -2,6 +2,17 @@
 
 **English** | [简体中文](CHANGELOG.zh-CN.md)
 
+## LapisBoot 0.2.0-dev.2 — 2026-12-30
+
+- The settings description now follows the storage mode. The three-system profile no longer labels Android as slot A. English boot delay values omit the duplicate heading.
+- Both runtime profiles compiled with no unresolved symbols. All 21 host tests and both standalone C checks passed. This revision has no tablet result.
+
+## LapisBoot 0.2.0-dev.1 — 2026-12-30
+
+- Added an opt-in TB520FU menu for Android, Linux and macOS. Linux and standalone UEFI have distinct identities, boot defaults and device tree handling. The default is Linux after 10 seconds.
+- Disabled last-selection storage for this profile. Added host validation of the payload list, board type, firmware size and route selection using synthetic inputs.
+- Passed 20 host tests. Three temporary boots on one tablet reached Linux, the macOS desktop and Android. A separate permanent boot test failed. The previous dual-boot image was restored and verified, and Linux booted again.
+
 ## LapisBoot 0.1.0-dev.1 — 2026-12-30
 
 - Added lapis product branding with a release number independent of the kShimC core.

@@ -4,13 +4,23 @@
 
 LapisBoot is an experimental boot menu for the Lenovo Yoga Tab Plus **TB520FU** (lapis, SM8650). This fork builds on [Lenovo-Yoga-Tab-Plus/kShimC4sheng](https://github.com/Lenovo-Yoga-Tab-Plus/kShimC4sheng/tree/9ef8a574af1c6a4ac2b531ef88669a954b1acccb). Its menu uses the volume buttons to move and the power button to select. Touch input is disabled in the lapis profile.
 
-## 0.1.0-dev.1
+## 0.2.0-dev.2
 
-The lapis menu has English and Simplified Chinese titles and a separate product version. The device information page retains the kShimC core version and credits. Profiles without a product name retain their original titles.
+The [three-system profile](config/lapis_triple_defconfig) shows Android, Linux and macOS on one screen. The default is Linux after 10 seconds. Each entry uses the current slot. Language and delay changes last for the current session. The profile disables saving the last selection to PMIC SDAM.
 
-**Host validation only.** We built both the branded profile and a profile with the two product settings removed. Each AArch64 runtime was 4,194,304 bytes with zero undefined symbols. Twelve existing packing and device tree tests and four C locale tests passed. We have not tested this fork on a tablet. Android, Linux and macOS handoff through a single menu remains a development goal.
+| Entry | Route | Observed with 0.2.0-dev.1 on one TB520FU |
+| --- | --- | --- |
+| Android | Original Android kernel | Reached Android, then returned to Linux |
+| Linux | Separate Linux payload and device tree, then GRUB | Reached the existing Linux installation |
+| macOS | Standalone UEFI and a separate system partition | Reached the desktop on the built-in screen, then returned to Linux. Input testing was partial. |
 
-The runtime is one component of a boot image. Do not flash it, use an inherited sheng installation script, or use a different tablet's partition map. The repository contains no qualified TB520FU installation package. A temporary boot can still write to storage. Check the payload's behavior and the recovery path before testing.
+These were three **temporary boots**, each with a different default and the same countdown. A separate permanent installation test failed to reach the menu. We restored the previous dual-boot image, verified its full contents and confirmed Linux booted again. The failure cause is unresolved.
+
+Version 0.2.0-dev.2 has **host validation only**. It corrects the slot and settings text in English and Simplified Chinese. Both AArch64 builds completed at 4,194,304 bytes with no undefined symbols. All 21 host tests passed, including synthetic packing, route selection, input validation and language switching.
+
+The [original lapis profile](config/lapis_defconfig) keeps its two-system menu and independent product version. Profiles without a product name retain the upstream titles. The device information screen retains the kShimC version and credits.
+
+**No flashable release is available.** The runtime is only one component. The repository supplies no system images or tablet-specific installation package. Avoid inherited sheng installation scripts and partition maps from other devices. Even a temporary boot can write to storage.
 
 ## Build and test on Linux
 
@@ -19,11 +29,11 @@ Use a host C compiler, Python 3 with Kconfiglib, Git, CMake, Ninja, GNU Make, th
 ```sh
 bash scripts/fetch_deps.sh
 KSHIM_DEVICE=lapis KSHIM_TOOLCHAIN_PREFIX=/usr/bin/aarch64-linux-gnu- \
-  bash scripts/build_runtime.sh config/lapis_defconfig out/runtime
+  bash scripts/build_runtime.sh config/lapis_triple_defconfig out/runtime
 make test
 ```
 
-The runtime lands in `out/runtime.bin`. The generated configuration is in `out/runtime/generated/include/config.h`. The two product settings live in [lapis_defconfig](config/lapis_defconfig). A missing C compiler skips the locale tests. Check the test summary.
+The output is `out/runtime.bin`. Inspect `out/runtime/generated/include/config.h` to confirm the active profile. For the two-system build, select `config/lapis_defconfig` instead. A new build replaces the previous runtime. Host tests use synthetic inputs and require a native C compiler. Check for skipped tests.
 
 ## Credits
 

@@ -4,13 +4,23 @@
 
 LapisBoot 是为联想 Yoga Tab Plus **TB520FU**（lapis，SM8650）开发的实验性启动菜单，基于 [Lenovo-Yoga-Tab-Plus/kShimC4sheng](https://github.com/Lenovo-Yoga-Tab-Plus/kShimC4sheng/tree/9ef8a574af1c6a4ac2b531ef88669a954b1acccb)。使用音量键移动，电源键确认。lapis 配置关闭了触屏输入。
 
-## 0.1.0-dev.1
+## 0.2.0-dev.2
 
-菜单标题支持简体中文和英文切换，产品版本独立显示。设备信息页保留 kShimC 核心版本和原始署名。未设置产品名时沿用原有标题。
+[三系统配置](config/lapis_triple_defconfig)在同一页列出 Android、Linux 和 macOS。倒计时 10 秒后默认启动 Linux。三个入口均沿用当前槽位。语言和延迟设置只在本次启动有效，关闭了向 PMIC SDAM 保存上次选择的功能。
 
-**目前只完成主机验证。** 已交叉编译带产品名和移除两项产品设置的两个配置。两份 AArch64 运行时大小均为 4,194,304 字节，未解析符号均为零。原有 12 项打包和设备树测试及新增的 4 项 C 语言切换测试通过。此分支尚未在平板上验证，单层菜单引导 Android、Linux 和 macOS 仍在开发中。
+| 入口 | 引导路径 | 0.2.0-dev.1 在一台 TB520FU 上的实测 |
+| --- | --- | --- |
+| Android | 原 Android 内核 | 进入 Android，重启后回到 Linux |
+| Linux | 独立 Linux 载荷和设备树，经 GRUB 引导 | 进入原有 Linux 系统 |
+| macOS | 独立 UEFI 与单独的系统分区 | 内屏进入桌面，部分输入功能已试用，重启后回到 Linux |
 
-运行时只是引导镜像的一部分，禁止直接刷入。请勿套用仓库里继承的 sheng 安装脚本或其他平板的分区表。当前没有通过验证的 TB520FU 安装包。临时启动的系统也可能写盘，实机测试前需要核对载荷行为与恢复路径。
+以上结果来自**三次临时启动**。每次使用不同的默认入口，倒计时相同。另一次常驻安装测试未能进入菜单。我们已还原原双系统镜像，全量回读一致，确认 Linux 恢复启动。常驻失败的具体原因仍待查明。
+
+0.2.0-dev.2 **仅完成主机验证**。本版修正中英文槽位和设置说明。两种配置的 AArch64 运行时均为 4,194,304 字节，未解析符号为零。21 项主机测试通过，覆盖合成镜像打包、菜单选择、输入校验和语言切换。
+
+[原双系统配置](config/lapis_defconfig)保留独立产品版本。未设置产品名时沿用上游标题。设备信息页保留 kShimC 核心版本和原始署名。
+
+**当前没有可刷写发行包。** 运行时只是引导镜像的一个组件。仓库不提供系统镜像或本机专用安装包。请勿套用继承的 sheng 安装脚本或其他设备的分区表。临时启动也可能写盘。
 
 ## 在 Linux 上编译和测试
 
@@ -19,11 +29,11 @@ LapisBoot 是为联想 Yoga Tab Plus **TB520FU**（lapis，SM8650）开发的实
 ```sh
 bash scripts/fetch_deps.sh
 KSHIM_DEVICE=lapis KSHIM_TOOLCHAIN_PREFIX=/usr/bin/aarch64-linux-gnu- \
-  bash scripts/build_runtime.sh config/lapis_defconfig out/runtime
+  bash scripts/build_runtime.sh config/lapis_triple_defconfig out/runtime
 make test
 ```
 
-输出文件为 `out/runtime.bin`，生成的配置位于 `out/runtime/generated/include/config.h`。产品名和产品版本在 [lapis_defconfig](config/lapis_defconfig) 中设置。缺少本机 C 编译器时语言测试会跳过，请检查测试汇总。
+输出文件为 `out/runtime.bin`，可在 `out/runtime/generated/include/config.h` 核对实际配置。编译双系统版时选用 `config/lapis_defconfig`。再次编译会覆盖上一次的运行时文件。主机测试使用合成输入，需要本机 C 编译器，请检查有无跳过的测试。
 
 ## 致谢与许可
 
