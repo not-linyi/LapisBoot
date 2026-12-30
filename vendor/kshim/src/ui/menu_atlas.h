@@ -33,6 +33,8 @@ static lv_obj_t *mAtlasContent;
 static lv_obj_t *mAtlasStatus;
 static lv_obj_t *mAtlasAutoValue;
 static lv_obj_t *mAtlasLang;
+static lv_obj_t *mAtlasHeading;
+static lv_obj_t *mAtlasHelp;
 static lv_obj_t *mAtlasDebug;
 static const lv_font_t *mAtlasTitleFont;
 static const lv_font_t *mAtlasNavFont;
@@ -536,8 +538,8 @@ static void AtlasRefreshStatus(void)
   } else {
     const char *Name = (mContext->InitialIndex < mContext->EntryCount)
         ? mContext->Entries[mContext->InitialIndex] : "";
-    snprintf(Text, sizeof(Text), "%u 秒后自动启动 %s",
-             (unsigned)(mContext->CountdownMs / 1000U), Name);
+    (void)kshim_menu_format_countdown(Text, sizeof(Text),
+                                      mContext->CountdownMs / 1000U, Name);
   }
   lv_label_set_text(mAtlasStatus, Text);
 }
@@ -631,9 +633,11 @@ static int KshimAtlasInit(void)
     }
   }
 
-  AtlasText(mAtlasRoot, KSHIM_MENU_TEXT_TITLE("KShimC"), mAtlasTitleFont, ATLAS_TEXT,
-            Margin, Margin / 2, W * 55 / 100, 72);
-  AtlasText(mAtlasRoot, CONFIG_KSHIM_DEVICE_BANNER KSHIM_BUILD_VERSION, mAtlasBodyFont,
+  mAtlasHeading = AtlasText(mAtlasRoot, KSHIM_MENU_TEXT_TITLE("KShimC"),
+                            mAtlasTitleFont, ATLAS_TEXT, Margin, Margin / 2,
+                            W * 55 / 100, 72);
+  /* LapisBoot, 2026-12-30. Show the profile release alongside the device. */
+  AtlasText(mAtlasRoot, KSHIM_PROFILE_BANNER, mAtlasBodyFont,
             ATLAS_MUTED, Margin, Margin / 2 + 76, W * 55 / 100, 40);
   mAtlasLang = AtlasText(mAtlasRoot, kshim_menu_text(KSHIM_TEXT_LANGUAGE_STATE),
                          mAtlasBodyFont, ATLAS_MUTED, W - Margin - 260, Margin / 2 + 34,
@@ -652,8 +656,8 @@ static int KshimAtlasInit(void)
 
   AtlasBox(mAtlasRoot, Margin, H - FooterH, W - 2 * Margin, 1, ATLAS_BORDER,
            LV_OPA_COVER, 0, ATLAS_BORDER, 0);
-  AtlasText(mAtlasRoot, KSHIM_MENU_TEXT_HELP, mAtlasBodyFont, ATLAS_MUTED,
-            Margin, H - FooterH + 22, W * 40 / 100, 44);
+  mAtlasHelp = AtlasText(mAtlasRoot, KSHIM_MENU_TEXT_HELP, mAtlasBodyFont,
+                         ATLAS_MUTED, Margin, H - FooterH + 22, W * 40 / 100, 44);
   mAtlasStatus = AtlasText(mAtlasRoot, "", mAtlasBodyFont, ATLAS_TEXT,
                            W * 42 / 100, H - FooterH + 22, W * 40 / 100, 44);
   if (mAtlasStatus != NULL)
@@ -670,6 +674,10 @@ static int KshimAtlasInit(void)
 static void KshimAtlasRefresh(void)
 {
   if (!mAtlasBuilt || mContext == NULL) return;
+  if (mAtlasHeading != NULL)
+    lv_label_set_text(mAtlasHeading, KSHIM_MENU_TEXT_TITLE("KShimC"));
+  if (mAtlasHelp != NULL)
+    lv_label_set_text(mAtlasHelp, KSHIM_MENU_TEXT_HELP);
   if (mAtlasLang != NULL)
     lv_label_set_text(mAtlasLang, kshim_menu_text(KSHIM_TEXT_LANGUAGE_STATE));
   AtlasRebuild(mContext->InitialIndex);

@@ -30,6 +30,13 @@
 #ifndef CONFIG_KSHIM_DEVICE_BANNER
 #define CONFIG_KSHIM_DEVICE_BANNER "Xiaomi Pad 6S Pro · sheng · v"
 #endif
+/* LapisBoot, 2026-12-30. Older configs and host builds use the core version. */
+#ifndef CONFIG_KSHIM_MENU_RELEASE
+#define CONFIG_KSHIM_MENU_RELEASE ""
+#endif
+#define KSHIM_PROFILE_BANNER (CONFIG_KSHIM_MENU_RELEASE[0] ? \
+    CONFIG_KSHIM_DEVICE_BANNER CONFIG_KSHIM_MENU_RELEASE : \
+    CONFIG_KSHIM_DEVICE_BANNER KSHIM_BUILD_VERSION)
 #ifndef CONFIG_KSHIM_UI_ROTATION_CCW
 #define CONFIG_KSHIM_UI_ROTATION_CCW 0
 #endif
@@ -599,7 +606,7 @@ static int KshimBuildChrome(void)
 
   mSubtitle = lv_label_create(mPanel);
   if (mSubtitle == NULL) return -1;
-  lv_label_set_text_static(mSubtitle, CONFIG_KSHIM_DEVICE_BANNER KSHIM_BUILD_VERSION);
+  lv_label_set_text_static(mSubtitle, KSHIM_PROFILE_BANNER);
   lv_obj_set_style_text_font(mSubtitle, mStatusFont, 0);
   lv_obj_set_style_text_color(mSubtitle, KshimMutedColor(), 0);
   lv_label_set_long_mode(mSubtitle, LV_LABEL_LONG_DOT);

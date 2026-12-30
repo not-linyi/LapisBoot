@@ -355,6 +355,17 @@ const char *kshim_menu_text(kshim_menu_text_id id)
     if ((unsigned)id >= (unsigned)KSHIM_TEXT_COUNT) {
         return "";
     }
+    /* LapisBoot, 2026-12-30. Localize the title while preserving the brand. */
+#if KSHIM_MENU_RUNTIME_TEXT && defined(CONFIG_KSHIM_MENU_PRODUCT)
+    if (CONFIG_KSHIM_MENU_PRODUCT[0] != '\0' &&
+        (id == KSHIM_TEXT_TITLE || id == KSHIM_TEXT_MENU_TITLE)) {
+        if (kshim_menu_active_language() == KSHIM_MENU_LANG_ZH_CN) {
+            return CONFIG_KSHIM_MENU_PRODUCT " 启动器";
+        }
+        return id == KSHIM_TEXT_TITLE ? CONFIG_KSHIM_MENU_PRODUCT " Launcher"
+                                      : CONFIG_KSHIM_MENU_PRODUCT " boot menu";
+    }
+#endif
     text = kshim_menu_text_table[kshim_menu_active_language()][id];
     return text ? text : "";
 }

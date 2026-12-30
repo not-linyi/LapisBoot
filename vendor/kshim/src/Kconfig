@@ -46,6 +46,16 @@ config KSHIM_SPLASH_FALLBACK_STRIDE
     depends on KSHIM_SPLASH_FALLBACK
     default 12192
 
+# LapisBoot, 2026-12-30. Keep unbranded profiles on upstream defaults.
+config KSHIM_MENU_PRODUCT
+    string "Product title for the multilingual menu (empty for localized titles)"
+    depends on KSHIM_MENU_LANGUAGE_SWITCH
+    default ""
+
+config KSHIM_MENU_RELEASE
+    string "Product version in the menu banner (empty for core version)"
+    default ""
+
 config KSHIM_DEVICE_BANNER
     string "Menu banner prefix, concatenated with the version"
     default "Xiaomi Pad 6S Pro · sheng · v"
