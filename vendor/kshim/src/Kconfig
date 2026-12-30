@@ -180,6 +180,15 @@ menu "Framebuffer and UI"
             only Linux target, which suits devices with a single Linux
             partition and no microSD slot.
 
+    config KSHIM_MENU_LAPIS_TRIPLE
+        bool "LapisBoot Android, Linux and macOS menu"
+        depends on KSHIM_MENU_SINGLE_LINUX && KSHIM_MENU_BASE_ANDROID
+        default n
+        help
+            Recognise one TB520FU Linux image with its own device tree and
+            one standalone ARM64 BootShim with the bootloader tree. Keep
+            countdown selections in memory for this session only.
+
     config KSHIM_CHARGER_MODE
         bool "Built-in charger screen for androidboot.mode=charger"
         depends on KSHIM_FRAMEBUFFER && KSHIM_LVGL
@@ -194,7 +203,7 @@ menu "Framebuffer and UI"
 
     config KSHIM_BOOT_LAST
         bool "Remember the last boot selection in PMIC SDAM"
-        depends on KSHIM_QCOM_REBOOT
+        depends on KSHIM_QCOM_REBOOT && !KSHIM_MENU_LAPIS_TRIPLE
         default n
         help
             Store a small checksummed record in the PMIC SDAM scratch area

@@ -48,9 +48,18 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_ACTION_OFF]     = "关机",
         [KSHIM_TEXT_ACTION_BACK]    = "返回",
         [KSHIM_TEXT_DESC_BASE]      = "启动设备原有系统。",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_DESC_ANDROID]   = "启动原厂 Android 系统。",
+#else
         [KSHIM_TEXT_DESC_ANDROID]   = "启动原厂 Android 系统。\n保留 A 槽与 dtbo_a，无需电脑切槽。",
+#endif
         [KSHIM_TEXT_DESC_GENERIC]   = "启动独立分区中的 Linux。\n内核与设备树已内嵌，无需电脑。",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_DESC_INTERNAL]  = "启动机身存储中的 Linux。",
+#else
         [KSHIM_TEXT_DESC_INTERNAL]  = "启动安装在机身存储中的 ArmadaOS。",
+#endif
+        [KSHIM_TEXT_DESC_MACOS]     = "通过 UEFI 启动 macOS。",
         [KSHIM_TEXT_DESC_TF]        = "启动安装在 TF 卡中的 ArmadaOS，请先插入对应 TF 卡。",
         [KSHIM_TEXT_DESC_DIAGNOSTIC] = "启动 Linux 诊断环境，用于检查启动和硬件问题。",
         [KSHIM_TEXT_DESC_ADVANCED]  = "Fastboot、Recovery 与 EDL 维护入口。",
@@ -82,7 +91,12 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_BACK]           = "返回主菜单",
 
         [KSHIM_TEXT_NAME_ANDROID]     = "Android 原厂",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_NAME_INTERNAL]    = "Linux",
+#else
         [KSHIM_TEXT_NAME_INTERNAL]    = "机身 ArmadaOS",
+#endif
+        [KSHIM_TEXT_NAME_MACOS]       = "macOS",
         [KSHIM_TEXT_NAME_TF]          = "TF 卡 ArmadaOS",
         [KSHIM_TEXT_NAME_DIAGNOSTIC]  = "Linux 诊断模式",
 
@@ -171,7 +185,12 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_DESC_BASE]      = "Start the device's original system.",
         [KSHIM_TEXT_DESC_ANDROID]   = "Start the device's original Android system.",
         [KSHIM_TEXT_DESC_GENERIC]   = "Start the selected system.",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_DESC_INTERNAL]  = "Start Linux through GRUB.",
+#else
         [KSHIM_TEXT_DESC_INTERNAL]  = "Start ArmadaOS installed on internal storage.",
+#endif
+        [KSHIM_TEXT_DESC_MACOS]     = "Start macOS through UEFI.",
         [KSHIM_TEXT_DESC_TF]        = "Start ArmadaOS installed on the TF card. Insert the matching card first.",
         [KSHIM_TEXT_DESC_DIAGNOSTIC] = "Start the Linux diagnostic environment to investigate boot and hardware problems.",
         [KSHIM_TEXT_DESC_ADVANCED]  = "Choose an available advanced boot mode.",
@@ -203,7 +222,12 @@ static const char *const kshim_menu_text_table[2][KSHIM_TEXT_COUNT] = {
         [KSHIM_TEXT_BACK]           = "Back to main menu",
 
         [KSHIM_TEXT_NAME_ANDROID]     = "Stock Android",
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        [KSHIM_TEXT_NAME_INTERNAL]    = "Linux",
+#else
         [KSHIM_TEXT_NAME_INTERNAL]    = "Internal ArmadaOS",
+#endif
+        [KSHIM_TEXT_NAME_MACOS]       = "macOS",
         [KSHIM_TEXT_NAME_TF]          = "TF card ArmadaOS",
         [KSHIM_TEXT_NAME_DIAGNOSTIC]  = "Linux diagnostics",
 
@@ -286,6 +310,7 @@ static const kshim_menu_text_id kshim_menu_role_name_table[KSHIM_MENU_ROLE_MAX +
     [KSHIM_MENU_ROLE_BASE]       = KSHIM_TEXT_COUNT,
     [KSHIM_MENU_ROLE_ANDROID]    = KSHIM_TEXT_NAME_ANDROID,
     [KSHIM_MENU_ROLE_INTERNAL]   = KSHIM_TEXT_NAME_INTERNAL,
+    [KSHIM_MENU_ROLE_MACOS]      = KSHIM_TEXT_NAME_MACOS,
     [KSHIM_MENU_ROLE_TF]         = KSHIM_TEXT_NAME_TF,
     [KSHIM_MENU_ROLE_DIAGNOSTIC] = KSHIM_TEXT_NAME_DIAGNOSTIC,
     [KSHIM_MENU_ROLE_ADVANCED]   = KSHIM_TEXT_ADVANCED,
@@ -313,6 +338,7 @@ static const kshim_menu_text_id kshim_menu_role_desc_table[KSHIM_MENU_ROLE_MAX +
     [KSHIM_MENU_ROLE_BASE]       = KSHIM_TEXT_DESC_BASE,
     [KSHIM_MENU_ROLE_ANDROID]    = KSHIM_TEXT_DESC_ANDROID,
     [KSHIM_MENU_ROLE_INTERNAL]   = KSHIM_TEXT_DESC_INTERNAL,
+    [KSHIM_MENU_ROLE_MACOS]      = KSHIM_TEXT_DESC_MACOS,
     [KSHIM_MENU_ROLE_TF]         = KSHIM_TEXT_DESC_TF,
     [KSHIM_MENU_ROLE_DIAGNOSTIC] = KSHIM_TEXT_DESC_DIAGNOSTIC,
     [KSHIM_MENU_ROLE_ADVANCED]   = KSHIM_TEXT_DESC_ADVANCED,

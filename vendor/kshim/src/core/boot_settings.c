@@ -28,6 +28,7 @@ static bool default_target_valid(enum boot_default_target target)
     case BOOT_TARGET_ANDROID:
     case BOOT_TARGET_INTERNAL:
     case BOOT_TARGET_TF:
+    case BOOT_TARGET_MACOS:
         return true;
     default:
         return false;
@@ -41,6 +42,7 @@ static bool candidate_valid(enum boot_default_target target)
     case BOOT_TARGET_ANDROID:
     case BOOT_TARGET_INTERNAL:
     case BOOT_TARGET_TF:
+    case BOOT_TARGET_MACOS:
         return true;
     default:
         return false;

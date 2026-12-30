@@ -142,6 +142,14 @@ static void AtlasCheckBadge(lv_obj_t *Parent, int32_t X, int32_t Y, int32_t D)
 static void AtlasIcon(lv_obj_t *Parent, kshim_menu_role_t Role, int32_t X, int32_t Y,
                       int32_t Size, uint32_t Color)
 {
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+  if (Role == KSHIM_MENU_ROLE_MACOS && Size > 0) {
+    AtlasBox(Parent, X + 3, Y + 5, 50, 36, Color, LV_OPA_TRANSP, 6, Color, 4);
+    AtlasBox(Parent, X + 26, Y + 40, 4, 9, Color, LV_OPA_COVER, 0, Color, 0);
+    AtlasBox(Parent, X + 15, Y + 48, 26, 4, Color, LV_OPA_COVER, 2, Color, 0);
+    return;
+  }
+#endif
   const lv_image_dsc_t *Asset = AtlasIconAsset(Role);
   if (Asset == NULL || Size <= 0) return;
   lv_obj_t *Icon = lv_image_create(Parent);
@@ -154,37 +162,39 @@ static void AtlasIcon(lv_obj_t *Parent, kshim_menu_role_t Role, int32_t X, int32
   lv_obj_remove_flag(Icon, LV_OBJ_FLAG_CLICKABLE);
 }
 
-static const char *AtlasNavName(size_t Index)
+/* A submenu has its own entry list. Only its read-only sidebar uses this
+ * ordering. The interactive sidebar follows the actual page rows. */
+static const kshim_menu_role_t mAtlasRoles[] = {
+  KSHIM_MENU_ROLE_ANDROID, KSHIM_MENU_ROLE_INTERNAL,
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+  KSHIM_MENU_ROLE_MACOS,
+#endif
+  KSHIM_MENU_ROLE_ADVANCED, KSHIM_MENU_ROLE_SETTINGS, KSHIM_MENU_ROLE_DEVICE_INFO,
+  KSHIM_MENU_ROLE_RESTART, KSHIM_MENU_ROLE_OFF,
+};
+
+static const char *AtlasNavName(kshim_menu_role_t Role)
 {
-  switch (Index) {
-  case 0: return KSHIM_MENU_LABEL_ANDROID;
-  case 1: return "Linux";
-  case 2: return KSHIM_MENU_LABEL_ADVANCED;
-  case 3: return KSHIM_MENU_LABEL_SETTINGS;
-  case 4: return kshim_menu_text(KSHIM_TEXT_INFO_LABEL);
-  case 5: return KSHIM_MENU_LABEL_RESTART;
-  case 6: return KSHIM_MENU_LABEL_OFF;
+  switch (Role) {
+  case KSHIM_MENU_ROLE_ANDROID: return KSHIM_MENU_LABEL_ANDROID;
+  case KSHIM_MENU_ROLE_INTERNAL: return "Linux";
+  case KSHIM_MENU_ROLE_MACOS: return "macOS";
+  case KSHIM_MENU_ROLE_ADVANCED: return KSHIM_MENU_LABEL_ADVANCED;
+  case KSHIM_MENU_ROLE_SETTINGS: return KSHIM_MENU_LABEL_SETTINGS;
+  case KSHIM_MENU_ROLE_DEVICE_INFO: return kshim_menu_text(KSHIM_TEXT_INFO_LABEL);
+  case KSHIM_MENU_ROLE_RESTART: return KSHIM_MENU_LABEL_RESTART;
+  case KSHIM_MENU_ROLE_OFF: return KSHIM_MENU_LABEL_OFF;
   default: return "";
   }
 }
 
-static kshim_menu_role_t AtlasNavRole(size_t Index)
-{
-  static const kshim_menu_role_t Roles[7] = {
-    KSHIM_MENU_ROLE_ANDROID, KSHIM_MENU_ROLE_INTERNAL, KSHIM_MENU_ROLE_ADVANCED,
-    KSHIM_MENU_ROLE_SETTINGS, KSHIM_MENU_ROLE_DEVICE_INFO,
-    KSHIM_MENU_ROLE_RESTART, KSHIM_MENU_ROLE_OFF,
-  };
-  return Index < 7 ? Roles[Index] : KSHIM_MENU_ROLE_UNKNOWN;
-}
-
-static int AtlasParentNav(uint8_t Page)
+static kshim_menu_role_t AtlasParentNav(uint8_t Page)
 {
   switch (Page) {
-  case 1: return 2;
-  case 2: case 4: case 5: case 6: case 7: return 3;
-  case 3: return 4;
-  default: return -1;
+  case 1: return KSHIM_MENU_ROLE_ADVANCED;
+  case 2: case 4: case 5: case 6: case 7: return KSHIM_MENU_ROLE_SETTINGS;
+  case 3: return KSHIM_MENU_ROLE_DEVICE_INFO;
+  default: return KSHIM_MENU_ROLE_UNKNOWN;
   }
 }
 
@@ -257,8 +267,13 @@ static void AtlasBuildNav(void)
   const int32_t Margin = W * 21 / 1000;
   const int32_t SideW = W * 250 / 1000;
   const int32_t RowH = 104;
-  int Parent = AtlasParentNav(mContext->UiPage);
-  for (size_t i = 0; i < 7; ++i) {
+  kshim_menu_role_t Parent = AtlasParentNav(mContext->UiPage);
+  const size_t StaticCount = sizeof(mAtlasRoles) / sizeof(mAtlasRoles[0]);
+  const size_t Count = mContext->UiPage == 0U ? mContext->EntryCount : StaticCount;
+  for (size_t i = 0; i < Count; ++i) {
+    kshim_menu_role_t Role = mContext->UiPage == 0U ? mContext->Roles[i] : mAtlasRoles[i];
+    if (Role == KSHIM_MENU_ROLE_UNKNOWN && i < StaticCount && i == 1)
+      Role = KSHIM_MENU_ROLE_INTERNAL;
     int32_t Y = (int32_t)i * (RowH + 12);
     lv_obj_t *Row = AtlasBox(mAtlasSidebar, 0, Y, SideW, RowH, ATLAS_PANEL,
                              LV_OPA_TRANSP, 12, ATLAS_BORDER, 0);
@@ -272,14 +287,14 @@ static void AtlasBuildNav(void)
       lv_obj_add_flag(Row, LV_OBJ_FLAG_CLICKABLE);
       lv_obj_add_event_cb(Row, AtlasRowFocused, LV_EVENT_ALL, NULL);
       lv_obj_add_event_cb(Row, AtlasRowClicked, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-      if ((int)i == Parent) lv_obj_add_state(Row, LV_STATE_CHECKED);
       lv_group_add_obj((lv_group_t *)mContext->Group, Row);
-    } else if ((int)i == Parent) {
+    } else if (Role == Parent) {
       lv_obj_add_state(Row, LV_STATE_CHECKED);
     }
-    AtlasIcon(Row, AtlasNavRole(i), Margin / 2 - 10, (RowH - 56) / 2, 56,
-              (mContext->UiPage != 0U && (int)i == Parent) ? ATLAS_TEXT : ATLAS_MUTED);
-    AtlasTextMiddle(Row, AtlasNavName(i), mAtlasNavFont, ATLAS_TEXT, 92, SideW - 110);
+    AtlasIcon(Row, Role, Margin / 2 - 10, (RowH - 56) / 2, 56,
+              (mContext->UiPage != 0U && Role == Parent) ? ATLAS_TEXT : ATLAS_MUTED);
+    const char *Name = mContext->UiPage == 0U ? mContext->Entries[i] : AtlasNavName(Role);
+    AtlasTextMiddle(Row, Name, mAtlasNavFont, ATLAS_TEXT, 92, SideW - 110);
   }
 }
 
@@ -296,7 +311,8 @@ static void AtlasBuildEnvironment(void)
   else if (mContext->CountdownMs == 0U)
     snprintf(Auto, sizeof(Auto), "%s", kshim_menu_text(KSHIM_TEXT_ENV_OFF));
   else
-    snprintf(Auto, sizeof(Auto), "%u 秒", Seconds);
+    snprintf(Auto, sizeof(Auto), kshim_menu_get_language() == KSHIM_MENU_LANG_EN
+             ? "%u s" : "%u 秒", Seconds);
 
   AtlasContentTitle(kshim_menu_text(KSHIM_TEXT_SECTION_ENV), 52);
   const char *Labels[4] = {
@@ -304,7 +320,7 @@ static void AtlasBuildEnvironment(void)
     kshim_menu_text(KSHIM_TEXT_ENV_TIMEOUT), kshim_menu_text(KSHIM_TEXT_ENV_LAST),
   };
   const char *Values[4] = {
-    (mContext->UiEnvSlot != NULL && mContext->UiEnvSlot[0]) ? mContext->UiEnvSlot : "A",
+    (mContext->UiEnvSlot != NULL && mContext->UiEnvSlot[0]) ? mContext->UiEnvSlot : "-",
     (mContext->UiEnvDefault != NULL && mContext->UiEnvDefault[0]) ? mContext->UiEnvDefault :
       (mContext->EntryCount > mContext->InitialIndex ? mContext->Entries[mContext->InitialIndex] : "-"),
     Auto,

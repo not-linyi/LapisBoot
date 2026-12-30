@@ -75,8 +75,9 @@ typedef enum kshim_menu_role_t {
     KSHIM_MENU_ROLE_DEVICE_AUTO,
     KSHIM_MENU_ROLE_DEVICE_TB322FC,
     KSHIM_MENU_ROLE_DEVICE_TB323FU,
+    KSHIM_MENU_ROLE_MACOS,
     /* Highest valid role; the role tables are sized with it + 1. */
-    KSHIM_MENU_ROLE_MAX = KSHIM_MENU_ROLE_DEVICE_TB323FU
+    KSHIM_MENU_ROLE_MAX = KSHIM_MENU_ROLE_MACOS
 } kshim_menu_role_t;
 
 /* Localized label for a known role. UNKNOWN and BASE return `fallback`
@@ -172,6 +173,8 @@ typedef enum kshim_menu_text_id {
     KSHIM_TEXT_NAME_INTERNAL,
     KSHIM_TEXT_NAME_TF,
     KSHIM_TEXT_NAME_DIAGNOSTIC,
+    KSHIM_TEXT_NAME_MACOS,
+    KSHIM_TEXT_DESC_MACOS,
 
     /* runtime language UI */
     KSHIM_TEXT_LANGUAGE_LABEL,

@@ -29,6 +29,7 @@ static void test_defaults(void)
     assert(BOOT_TARGET_ANDROID == 1);
     assert(BOOT_TARGET_INTERNAL == 2);
     assert(BOOT_TARGET_TF == 3);
+    assert(BOOT_TARGET_MACOS == 4);
     assert(BOOT_SETTINGS_OK == 0);
     assert(BOOT_SETTINGS_NEEDS_SELECTION == 1);
     assert(BOOT_SETTINGS_INVALID == -1);
@@ -124,7 +125,9 @@ static void test_validate_rejects_out_of_range(void)
     bad = valid;
     bad.default_target = (enum boot_default_target)-1;
     assert(boot_settings_validate(&bad) == BOOT_SETTINGS_INVALID);
-    bad.default_target = (enum boot_default_target)4;
+    bad.default_target = BOOT_TARGET_MACOS;
+    assert(boot_settings_validate(&bad) == BOOT_SETTINGS_OK);
+    bad.default_target = (enum boot_default_target)5;
     assert(boot_settings_validate(&bad) == BOOT_SETTINGS_INVALID);
 
     bad = valid;

@@ -22,6 +22,9 @@
 #include <dt.h>
 #include <device_info.h>
 #include <boot_settings.h>
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+#include <lapis_triple.h>
+#endif
 #include <boot_metrics.h>
 #if CONFIG_KSHIM_MENU_ADVANCED_ACTIONS
 #include <qcom_reboot.h>
@@ -1140,6 +1143,8 @@ static size_t settings_default_row(const struct menu_selection *menu)
             want = KSHIM_MENU_ROLE_ANDROID;
         else if (role == KSHIM_MENU_ROLE_INTERNAL)
             want = KSHIM_MENU_ROLE_INTERNAL;
+        else if (role == KSHIM_MENU_ROLE_MACOS)
+            want = KSHIM_MENU_ROLE_MACOS;
         else if (role == KSHIM_MENU_ROLE_TF)
             want = KSHIM_MENU_ROLE_TF;
         for (i = 0; want != KSHIM_MENU_ROLE_UNKNOWN && i < page->count; ++i)
@@ -1158,6 +1163,9 @@ static int settings_payload_available(const struct menu_selection *menu, size_t 
     enum device_board board;
     if (!menu->payload_boards || i >= menu->caller_count) return 0;
     board = menu->payload_boards[i];
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+    if (board == DEVICE_BOARD_LAPIS) return menu->effective == DEVICE_BOARD_LAPIS;
+#endif
     if (board != DEVICE_BOARD_TB322FC && board != DEVICE_BOARD_TB323FU) return 0;
     return board == menu->effective;
 }
@@ -1188,6 +1196,12 @@ static void settings_recompute_candidates(struct menu_selection *menu)
     enum device_board eff = DEVICE_BOARD_UNKNOWN;
     (void)boot_settings_effective_board(&menu->boot,
         menu->info ? menu->info->board : DEVICE_BOARD_UNKNOWN, &eff);
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+    /* ABL may provide only the Qualcomm SoC. select_image has already
+     * required the dedicated manifest and the TB520FU + SM8650 pair. */
+    if (eff == DEVICE_BOARD_UNKNOWN && menu->boot.device_choice == BOOT_DEVICE_AUTO)
+        eff = DEVICE_BOARD_LAPIS;
+#endif
     menu->effective = eff;
     menu->candidate_count = 0;
     for (i = 0; i < menu->caller_count; ++i) {
@@ -1199,11 +1213,17 @@ static void settings_recompute_candidates(struct menu_selection *menu)
             size_t caller = 0;
             if (!settings_role_match(menu, KSHIM_MENU_ROLE_INTERNAL, &caller) || caller != i) continue;
             target = BOOT_TARGET_INTERNAL;
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        } else if (role == KSHIM_MENU_ROLE_MACOS) {
+            size_t caller = 0;
+            if (!settings_role_match(menu, role, &caller) || caller != i) continue;
+            target = BOOT_TARGET_MACOS;
+#endif
         } else if (role == KSHIM_MENU_ROLE_TF) {
             size_t caller = 0;
             if (!settings_role_match(menu, KSHIM_MENU_ROLE_TF, &caller) || caller != i) continue;
             target = BOOT_TARGET_TF;
-#if defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX
+#if defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX && !defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE)
         } else if (role == KSHIM_MENU_ROLE_UNKNOWN) {
             /* The single-Linux configuration deliberately has no fixed
              * internal row, so its manifest Linux entry keeps role UNKNOWN
@@ -1348,7 +1368,13 @@ static int menu_fill_settings(struct menu_selection *menu)
      * resolves to its unique candidate; none or several keep the row visible
      * but unavailable. Android/BASE are never board-filtered. */
     {
-#if defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        static const kshim_menu_role_t fixed_roles[] = {
+            KSHIM_MENU_ROLE_ANDROID, KSHIM_MENU_ROLE_INTERNAL, KSHIM_MENU_ROLE_MACOS};
+        static const enum boot_default_target fixed_targets[] = {
+            BOOT_TARGET_ANDROID, BOOT_TARGET_INTERNAL, BOOT_TARGET_MACOS};
+        const size_t fixed_count = sizeof(fixed_roles) / sizeof(fixed_roles[0]);
+#elif defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX
         static const kshim_menu_role_t fixed_roles[] = {KSHIM_MENU_ROLE_ANDROID};
         static const enum boot_default_target fixed_targets[] = {BOOT_TARGET_ANDROID};
         const size_t fixed_count = 1;
@@ -1410,6 +1436,7 @@ static int menu_fill_settings(struct menu_selection *menu)
         int board_known_other;
         if (role == KSHIM_MENU_ROLE_ANDROID || role == KSHIM_MENU_ROLE_BASE ||
             role == KSHIM_MENU_ROLE_INTERNAL || role == KSHIM_MENU_ROLE_TF ||
+            role == KSHIM_MENU_ROLE_MACOS ||
             role == KSHIM_MENU_ROLE_DIAGNOSTIC)
             continue;
         page_index = (menu->advanced && (menu->advanced_mask & (UINT64_C(1) << i)))
@@ -1530,7 +1557,13 @@ static int menu_fill_settings(struct menu_selection *menu)
      * when its target resolves to a unique candidate; otherwise it stays
      * visible but unavailable, exactly like the main system rows. */
     {
-#if defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        static const kshim_menu_role_t default_roles[] = {
+            KSHIM_MENU_ROLE_ANDROID, KSHIM_MENU_ROLE_INTERNAL, KSHIM_MENU_ROLE_MACOS};
+        static const enum boot_default_target default_targets[] = {
+            BOOT_TARGET_ANDROID, BOOT_TARGET_INTERNAL, BOOT_TARGET_MACOS};
+        const size_t default_count = sizeof(default_roles) / sizeof(default_roles[0]);
+#elif defined(CONFIG_KSHIM_MENU_SINGLE_LINUX) && CONFIG_KSHIM_MENU_SINGLE_LINUX
         static const kshim_menu_role_t default_roles[] = {KSHIM_MENU_ROLE_ANDROID};
         static const enum boot_default_target default_targets[] = {BOOT_TARGET_ANDROID};
         const size_t default_count = 1;
@@ -1738,7 +1771,14 @@ static void atlas_sync(struct menu_selection *menu)
         nv_index < menu->pages[MENU_PAGE_MAIN].count)
         last = menu->pages[MENU_PAGE_MAIN].names[nv_index];
     kshim_lvgl_set_page(&Lvgl, (uint8_t)menu->page);
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+    const void *tree = (const void *)(uintptr_t)menu->fdt;
+    int chosen = tree ? fdt_path_offset(tree, "/chosen") : -1;
+    const char *cmd = chosen >= 0 ? dt_string(tree, chosen, "bootargs") : NULL;
+    kshim_lvgl_set_environment(&Lvgl, lapis_slot_label(cmd), def, last);
+#else
     kshim_lvgl_set_environment(&Lvgl, "A", def, last);
+#endif
     /* menu->info_values is a char[7][192] array, not an array of pointers.
      * Build a pointer table once; the strings live as long as the menu. */
     static const char *InfoPtrs[KSHIM_INFO_FIELD_COUNT];

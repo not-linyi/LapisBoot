@@ -47,6 +47,7 @@ enum boot_default_target {
     BOOT_TARGET_ANDROID = 1,
     BOOT_TARGET_INTERNAL = 2,
     BOOT_TARGET_TF = 3,
+    BOOT_TARGET_MACOS = 4,
 };
 
 enum boot_settings_result {

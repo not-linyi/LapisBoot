@@ -164,6 +164,19 @@ def write_config(path, args, staged):
             "Align = 12",
             "",
         ]
+    if staged.get("macos"):
+        if not staged.get("dtb") or any(staged.get(key) for key in
+                                        ("initrd", "android_dtb", "android_ramdisk")):
+            raise ValueError("standalone firmware requires a dedicated Linux DTB and no extra blobs")
+        blocks += [
+            "[Image-03]",
+            "Name = macOS",
+            "Path = %s" % staged["macos"],
+            "Type = Linux",
+            "BaseImage = false",
+            "Align = 21",
+            "",
+        ]
     blocks += ["[Manifest]", "Type = Manifest", ""]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(blocks))

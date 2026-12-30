@@ -60,7 +60,7 @@ struct role_case {
 };
 
 static const struct role_case role_cases[] = {
-    { KSHIM_MENU_ROLE_ANDROID,    "Android 原厂",   "Stock Android",     "原有",     "original Android" },
+    { KSHIM_MENU_ROLE_ANDROID,    "Android 原厂",   "Stock Android",     "原厂",     "original Android" },
     { KSHIM_MENU_ROLE_INTERNAL,   "机身 ArmadaOS",  "Internal ArmadaOS", "机身存储", "internal storage" },
     { KSHIM_MENU_ROLE_TF,         "TF 卡 ArmadaOS", "TF card ArmadaOS",  "TF 卡",    "TF card" },
     { KSHIM_MENU_ROLE_DIAGNOSTIC, "Linux 诊断模式", "Linux diagnostics", "诊断环境", "diagnostic environment" },
@@ -68,7 +68,7 @@ static const struct role_case role_cases[] = {
     /* Appended session-settings roles: every one keeps its own localized
      * label/description and the earlier numeric values are unchanged. */
     { KSHIM_MENU_ROLE_SETTINGS,       "设置",              "Settings",
-      "本次启动", "this boot" },
+      "永久保留", "saved permanently" },
     { KSHIM_MENU_ROLE_DEVICE,         "设备",              "Device",
       "机型",     "device used" },
     { KSHIM_MENU_ROLE_DEFAULT,        "默认启动项",         "Default boot entry",
@@ -156,7 +156,8 @@ static void check_role_values(void)
     assert(KSHIM_MENU_ROLE_DEVICE_AUTO == 20);
     assert(KSHIM_MENU_ROLE_DEVICE_TB322FC == 21);
     assert(KSHIM_MENU_ROLE_DEVICE_TB323FU == 22);
-    assert(KSHIM_MENU_ROLE_MAX == KSHIM_MENU_ROLE_DEVICE_TB323FU);
+    assert(KSHIM_MENU_ROLE_MACOS == 23);
+    assert(KSHIM_MENU_ROLE_MAX == KSHIM_MENU_ROLE_MACOS);
 }
 
 /* The changed/added session-settings strings are non-empty in both languages

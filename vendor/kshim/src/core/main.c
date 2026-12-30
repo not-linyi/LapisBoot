@@ -5,6 +5,9 @@
 #include <gicv3.h>
 #include <arm64/boot.h>
 #include <manifest.h>
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+#include <lapis_triple.h>
+#endif
 #include <platform.h>
 #include <menu_text.h>
 #include <device_info.h>
@@ -569,6 +572,15 @@ static uint32_t select_image(const MANIFEST_VIEW *view, uint64_t fdt, uint64_t l
 #endif
     uint64_t advanced_mask = 0;
     size_t count = 0, initial = 0, selected = 0;
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+    if (!lapis_triple_valid(view->entries, view->manifest->header.entry_count,
+                            (const uint8_t *)(uintptr_t)linux_base))
+        return 0;
+    const void *linux_dtb = (const void *)(uintptr_t)(linux_base + view->entries[2]->offset);
+    if (fdt_node_check_compatible(linux_dtb, 0, "lenovo,tb520fu") ||
+        fdt_node_check_compatible(linux_dtb, 0, "qcom,sm8650"))
+        return 0;
+#endif
     for (uint32_t i = 0; i + 1 < view->manifest->header.entry_count; ++i) {
         const MANIFEST_ENTRY *entry = view->entries[i];
         if (!(entry->flags & MF_ENTRY_FLAG_EXECUTABLE)) continue;
@@ -616,6 +628,14 @@ static uint32_t select_image(const MANIFEST_VIEW *view, uint64_t fdt, uint64_t l
                 roles[count] = KSHIM_MENU_ROLE_TF;
             }
         }
+#if defined(CONFIG_KSHIM_MENU_LAPIS_TRIPLE) && CONFIG_KSHIM_MENU_LAPIS_TRIPLE
+        if (i == 1 || i == 3) {
+            roles[count] = i == 1 ? KSHIM_MENU_ROLE_INTERNAL : KSHIM_MENU_ROLE_MACOS;
+            descriptions[count] = kshim_menu_role_description(roles[count], NULL);
+            payload_boards[count] = DEVICE_BOARD_LAPIS;
+            advanced_mask &= ~(UINT64_C(1) << count);
+        }
+#endif
         if (i == view->manifest->header.default_entry) initial = count;
         ++count;
     }
