@@ -14,7 +14,7 @@ The [three-system profile](config/lapis_triple_defconfig) shows Android, Linux a
 | Linux | Separate Linux payload and device tree, then GRUB | Reached the existing Linux installation |
 | macOS | Standalone UEFI and a separate system partition | Reached the desktop on the built-in screen, then returned to Linux. Input testing was partial. |
 
-These were three **temporary boots**, each with a different default and the same countdown. A separate permanent installation test failed to reach the menu. We restored the previous dual-boot image, verified its full contents and confirmed Linux booted again. The failure cause is unresolved.
+These were three **temporary boots**, each with a different default and the same countdown. A candidate whose embedded vbmeta was signed by a local development key was later rejected when written to `boot_b`: the bootloader returned to fastboot with slot B unbootable. Retaining the stock boot image's embedded vbmeta and AVB footer and splicing the same triple payload into it made the installation boot. A normal restart reached Linux through the menu and the new `boot_b` remained in place. The persistent test used the 0.2.0-dev.1 triple payload. See [persistent boot notes](docs/persistent-tb520fu-boot.md) for the method and its AVB limits.
 
 Version 0.2.0-dev.2 has **host validation only**. It corrects the slot and settings text in English and Simplified Chinese. Both AArch64 builds completed at 4,194,304 bytes with no undefined symbols. All 21 host tests passed, including synthetic packing, route selection, input validation and language switching.
 

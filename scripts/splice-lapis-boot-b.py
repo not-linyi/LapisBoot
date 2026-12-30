@@ -4,9 +4,10 @@
 boot_b is a 96 MiB partition. The signed vbmeta starts at the footer's
 original-image size, and the AVB footer is the last 64 bytes. The packed
 kernel is larger than that prefix, so this copies only the patched kernel
-header into the signed region and places the shim, Linux payload and
-manifest after the vbmeta. The vbmeta blob and the footer stay byte-identical
-to the stock image.
+header into the signed region and places the shim, payloads and manifest after
+the vbmeta. The vbmeta blob and the footer stay byte-identical to the stock
+image. For a three-system lapis_triple RAM image, use
+scripts/splice-lapis-triple.py, which extracts the packed kernel first.
 
 The packed kernel must have been built with its shim slot at --shim-offset
 (the default matches a stock boot_b whose vbmeta begins at 0x21d0000). Raise

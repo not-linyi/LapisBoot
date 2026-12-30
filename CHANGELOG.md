@@ -5,7 +5,8 @@
 ## LapisBoot 0.2.0-dev.2 — 2026-12-30
 
 - The settings description now follows the storage mode. The three-system profile no longer labels Android as slot A. English boot delay values omit the duplicate heading.
-- Both runtime profiles compiled with no unresolved symbols. All 21 host tests and both standalone C checks passed. This revision has no tablet result.
+- Both runtime profiles compiled with no unresolved symbols. All 21 host tests and both standalone C checks passed. The 0.2.0-dev.2 runtime itself has no tablet result.
+- Added the three-system stock-signature splice helper and documented the persistent installation. A development-signed AVB image had been rejected by the bootloader; keeping the stock boot image's embedded vbmeta and footer and splicing the 0.2.0-dev.1 triple payload booted normally. See [persistent boot notes](docs/persistent-tb520fu-boot.md).
 
 ## LapisBoot 0.2.0-dev.1 — 2026-12-30
 
