@@ -29,12 +29,12 @@ class PackTest(unittest.TestCase):
         self.d = self.tmp.name
         self.stock_kernel = helpers.make_image()
         self.stock = os.path.join(self.d, "boot_stock.img")
-        open(self.stock, "wb").write(helpers.make_v4_boot(self.stock_kernel))
+        Path(self.stock).write_bytes(helpers.make_v4_boot(self.stock_kernel))
         self.linux = os.path.join(self.d, "Image")
-        open(self.linux, "wb").write(helpers.make_image(16384))
+        Path(self.linux).write_bytes(helpers.make_image(16384))
         self.dtb = helpers.make_dtb(os.path.join(self.d, "sheng.dtb"))
         self.runtime = os.path.join(self.d, "runtime.bin")
-        open(self.runtime, "wb").write(b"\0" * (4 * 1024 * 1024))
+        Path(self.runtime).write_bytes(b"\0" * (4 * 1024 * 1024))
         self.out = os.path.join(self.d, "boot_a.img")
 
     def tearDown(self):
@@ -51,7 +51,7 @@ class PackTest(unittest.TestCase):
         return subprocess.run(cmd, capture_output=True, text=True)
 
     def load(self):
-        image = bootimg.parse(open(self.out, "rb").read())
+        image = bootimg.parse(Path(self.out).read_bytes())
         m = manifest.parse(image["kernel"])
         return image, m
 
@@ -132,14 +132,14 @@ class PackTest(unittest.TestCase):
         entry = m["entries"][2]
         dtb = image["kernel"][entry["offset"]:entry["offset"] + entry["size"]]
         dtb_path = os.path.join(self.d, "out.dtb")
-        open(dtb_path, "wb").write(dtb)
+        Path(dtb_path).write_bytes(dtb)
         got = subprocess.run(["fdtget", "-t", "s", dtb_path, "/chosen", "bootargs"],
                              capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(got, "root=PARTLABEL=linux rw console=tty0")
 
     def test_initrd_entry(self):
         initrd = os.path.join(self.d, "initrd.img")
-        open(initrd, "wb").write(b"x" * 4096)
+        Path(initrd).write_bytes(b"x" * 4096)
         p = self.build("--initrd", initrd)
         self.assertEqual(p.returncode, 0, p.stderr)
         image, m = self.load()
@@ -149,7 +149,7 @@ class PackTest(unittest.TestCase):
         entry = m["entries"][2]
         dtb = image["kernel"][entry["offset"]:entry["offset"] + entry["size"]]
         dtb_path = os.path.join(self.d, "out.dtb")
-        open(dtb_path, "wb").write(dtb)
+        Path(dtb_path).write_bytes(dtb)
         idx = subprocess.run(["fdtget", "-t", "u", dtb_path, "/chosen", "kshim,initrd-entry"],
                              capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(idx, "3")
@@ -161,7 +161,7 @@ class PackTest(unittest.TestCase):
 
     def test_accepts_gzip_linux_image(self):
         raw = helpers.make_image()
-        open(self.linux, "wb").write(helpers.gzip_bytes(raw))
+        Path(self.linux).write_bytes(helpers.gzip_bytes(raw))
         p = self.build()
         self.assertEqual(p.returncode, 0, p.stderr)
         _, m = self.load()
