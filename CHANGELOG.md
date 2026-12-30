@@ -2,6 +2,14 @@
 
 **English** | [简体中文](CHANGELOG.zh-CN.md)
 
+## LapisBoot 0.1.0-dev.1 — 2026-12-30
+
+- Added lapis product branding with a release number independent of the kShimC core.
+- Updated the Atlas heading, help and countdown on a language change. Empty settings preserve the original titles and core version.
+- Verified two AArch64 runtime builds and 16 host tests. There is no device result for this version.
+
+## Inherited kShimC4sheng history
+
 ## 0.0.6 — 2026-11-09
 
 ### Version
